@@ -23,7 +23,11 @@ case ${1:-} in
 esac
 
 if [[ ${2:-} == test ]]; then
-    mvn -B -ntp -Dstyle.color=never -pl "$module" -am test |
+    test_module=$module
+    if [[ $module == practice-04-orders ]]; then
+        test_module="$module/threads"
+    fi
+    mvn -B -ntp -Dstyle.color=never -pl "$test_module" -am test |
         awk '/Running ua\.|\[INFO\] Tests run:|BUILD SUCCESS|BUILD FAILURE|\[ERROR\]/ && !seen[$0]++ { print }'
     exit
 fi
