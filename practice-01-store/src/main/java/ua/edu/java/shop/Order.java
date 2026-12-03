@@ -28,5 +28,9 @@ public class Order {
         return new Order(id, lines, cart.getTotal(), Status.NEW);
     }
 
+    static Order restore(int id, List<Line> items, BigDecimal total, Status status) {
+        return new Order(id, List.copyOf(items), total, status);
+    }
+
     public record Line(int id, String name, BigDecimal price) {}
 }

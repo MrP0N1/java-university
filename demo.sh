@@ -31,9 +31,14 @@ fi
 classes="$module/target/classes"
 case $module in
     practice-01-store)
+        demo_history=$(mktemp -d)
+        trap 'rm -f "$demo_history/orders.properties"; rmdir "$demo_history"' EXIT
         java -cp "$classes" ua.edu.java.shop.HelloWorld
         printf '7\nелектроніка\n2\n1\n2\n2\n4\n1\n3\n5\n6\n0\n' |
-            java -cp "$classes" ua.edu.java.shop.Main
+            java -cp "$classes" ua.edu.java.shop.Main "$demo_history/orders.properties"
+        echo "Новий запуск з тією самою історією:"
+        printf '6\n0\n' |
+            java -cp "$classes" ua.edu.java.shop.Main "$demo_history/orders.properties"
         ;;
     practice-02-transactions)
         java -cp "$classes" ua.edu.java.finance.Main |

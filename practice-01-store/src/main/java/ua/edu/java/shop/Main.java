@@ -1,6 +1,9 @@
 package ua.edu.java.shop;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Scanner;
 
@@ -8,10 +11,18 @@ public class Main {
     public static void main(String[] args) {
         Category electronics = new Category("Електроніка", "Пристрої");
         Category clothing = new Category("Одяг", "Повсякденний одяг");
-        Store store = new Store(List.of(
+        List<Product> catalog = List.of(
                 new Product(1, "Миша", new BigDecimal("599.00"), "Бездротова", electronics),
                 new Product(2, "Худі", new BigDecimal("899.00"), "Бавовна", clothing),
-                new Product(3, "Навушники", new BigDecimal("1299.00"), "З мікрофоном", electronics)));
+                new Product(3, "Навушники", new BigDecimal("1299.00"), "З мікрофоном", electronics));
+        Store store;
+        try {
+            Path history = args.length == 0 ? Path.of("order-history.properties") : Path.of(args[0]);
+            store = Store.persistent(catalog, history);
+        } catch (IOException exception) {
+            System.err.println("Помилка історії: " + exception.getMessage());
+            return;
+        }
         Cart cart = new Cart();
         try (Scanner input = new Scanner(System.in)) {
             System.out.println("Каталог: 1, додати: 2, кошик: 3, видалити: 4, "
@@ -29,7 +40,7 @@ public class Main {
                     case "5" -> {
                         try {
                             showOrder(store.checkout(cart));
-                        } catch (IllegalStateException exception) {
+                        } catch (IllegalStateException | UncheckedIOException exception) {
                             System.out.println(exception.getMessage());
                         }
                     }
